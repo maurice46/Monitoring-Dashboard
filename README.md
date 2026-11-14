@@ -116,8 +116,6 @@ The application is organized into separate classes so each component has a focus
 - The application is intended as a local monitoring and learning project, NOT a replacement for a full system administration or observability platform.
 
 ## Future Improvements
-
-Possible additions include:
 - Process-table searching and sorting in the graphical interface.
 - A confirmation dialog before terminating a process.
 - Historical usage graphs.
