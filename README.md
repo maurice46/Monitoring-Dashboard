@@ -32,8 +32,6 @@ PC_Monitor/
 └── README.md
 ```
 
-> Adjust the entry-point filename and project tree to match the files in your repository.
-
 ## Requirements
 
 - Python 3.10 or newer recommended
