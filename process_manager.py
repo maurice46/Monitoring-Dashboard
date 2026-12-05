@@ -5,6 +5,8 @@ import psutil
 class ProcessManager:
     # PIDs that should never be terminated from the dashboard
     PROTECTED_PIDS = {0, 1, 4}
+    ATTRIBUTES = ['pid', 'name', 'cpu_percent', 'memory_info', 'memory_percent', 'status']
+            
     
     def __init__(self): 
         self.stored_processes = {}
@@ -16,20 +18,20 @@ class ProcessManager:
         for process in psutil.process_iter(['cpu_percent']):
             pass
 
-    def get_running_processes(self): # get process information (attributes)
+    def get_running_processes(self): # process information 
         processes = {}
-        attributes = ['pid', 'name', 'cpu_percent', 'memory_info', 'memory_percent', 'status', 'username', 'create_time', 'exe']
         
-        for process in psutil.process_iter(attrs=attributes):
+        for process in psutil.process_iter(attrs=self.ATTRIBUTES):
             try:
                 info = process.info
                 pid = info['pid']
                 memory_info = info['memory_info']
 
-                # normalize cpu usage to a max of approxamialtey 100^%
-                cpu_percent = ((info['cpu_percent'] or 0.0) / self.cpu_count)
+                # a process can use more than 100% on a multi-core CPU,
+                # so divide by the core count to get its share of the whole CPU (max 100%)
+                cpu_percent = (info['cpu_percent'] or 0.0) / self.cpu_count
 
-                memory_rss = (memory_info.rss if memory_info is not None else 0)
+                memory_rss = memory_info.rss if memory_info is not None else 0
 
                 processes[pid] = {
                     "pid": pid,
@@ -38,13 +40,10 @@ class ProcessManager:
                     "memory_rss": memory_rss,
                     "memory_mb": round(memory_rss / self.mb, 2),
                     "memory_percent": info['memory_percent'] or 0.0,
-                    "status": info['status'] or "Unknown",
-                    "username": info['username'] or "Unknown",
-                    "create_time": info['create_time'],
-                    "exe": info["exe"] or "Unavailable"
+                    "status": info['status'] or "Unknown"
                 }
 
-            except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
                 # the process may exit or deny access during collection
                 continue
 
