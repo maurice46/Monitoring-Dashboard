@@ -48,7 +48,7 @@ class Dashboard:
         self.create_alert_widget()
 
         # the cards start with placeholders, the first real reading comes after a short wait 
-        self.update_job = self.window.after(self.FIRST_UPDATE_MS, self.updates_monitors)
+        self.update_job = self.window.after(self.FIRST_UPDATE_MS, self.update_monitors)
 
     def setup_styles(self):
         # dark theme for the process table
@@ -145,7 +145,7 @@ class Dashboard:
 
     def display_cpu_frame(self): 
         self.cpu_frame = self.create_frame(self.metrics_frame, "CPU")
-        self.cpu_label = self.add_metric_label(self.cpu_frame, f"Usage: {self.cpu_usage}%")
+        self.cpu_label = self.add_metric_label(self.cpu_frame, f"Usage: {self.PLACEHOLDER}")
 
     def display_memory_frame(self):
         self.memory_frame = self.create_frame(self.metrics_frame, "MEMORY")
